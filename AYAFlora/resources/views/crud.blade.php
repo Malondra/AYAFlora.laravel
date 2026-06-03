@@ -2,21 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>CRUD - AYAFlora</title>
+<title>CRUD {{ ucfirst($tipo) }}</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
 <style>
 body{
-    min-height:100vh;
-    background-image:url("https://images.unsplash.com/photo-1604400247036-e0b38afce25c");
-    background-size:cover;
-    background-position:center;
-}
-
-.fondo{
-    min-height:100vh;
-    background:rgba(255,255,255,0.78);
+    background:#f7f7f7;
 }
 
 .navbar{
@@ -24,148 +16,286 @@ body{
 }
 
 .card-flor{
-    background:white;
-    border-radius:18px;
-    box-shadow:0 4px 15px rgba(0,0,0,0.15);
     border:none;
-}
-
-.titulo{
-    color:#7b2d5b;
-    font-weight:bold;
+    border-radius:15px;
+    box-shadow:0 4px 12px rgba(0,0,0,.12);
 }
 
 .btn-flor{
     background:#7b2d5b;
     color:white;
-    border:none;
 }
 
 .btn-flor:hover{
-    background:#5f2146;
+    background:#5e2145;
     color:white;
-}
-
-.btn-editar{
-    background:#d99ac5;
-    color:white;
-    border:none;
-}
-
-.btn-editar:hover{
-    background:#c77ab0;
-    color:white;
-}
-
-.btn-eliminar{
-    background:#b23a48;
-    color:white;
-    border:none;
-}
-
-.btn-eliminar:hover{
-    background:#8f2f3a;
-    color:white;
-}
-
-.table thead{
-    background:#7b2d5b;
-    color:white;
-}
-
-.form-control:focus{
-    border-color:#7b2d5b;
-    box-shadow:0 0 0 0.2rem rgba(123,45,91,0.25);
 }
 </style>
 </head>
-
 <body>
 
-<div class="fondo">
-
-<nav class="navbar navbar-expand-lg navbar-dark">
+<nav class="navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="/principal">🌸 AYAFlora Admin</a>
+        <a class="navbar-brand" href="/principal">
+            🌸 AYAFlora
+        </a>
 
-        <div class="navbar-nav ms-auto">
-            <a class="nav-link" href="/crud/insumo">Insumo</a>
-            <a class="nav-link" href="/crud/proveedor">Proveedor</a>
-            <a class="nav-link" href="/crud/cliente">Cliente</a>
-            <a class="nav-link" href="/crud/trabajador">Trabajador</a>
-            <a class="nav-link text-warning" href="/logout">Cerrar sesión</a>
+        <div>
+            <a href="/crud/insumo" class="btn btn-light btn-sm">Insumos</a>
+            <a href="/crud/proveedor" class="btn btn-light btn-sm">Proveedores</a>
+            <a href="/crud/cliente" class="btn btn-light btn-sm">Clientes</a>
+            <a href="/crud/trabajador" class="btn btn-light btn-sm">Trabajadores</a>
         </div>
     </div>
 </nav>
 
-<div class="container py-5">
+<div class="container py-4">
 
-    <div class="card card-flor p-4 mb-4">
-        <h2 class="titulo mb-1">CRUD de {{ ucfirst($tipo) }} 🌸</h2>
-        <p class="text-muted mb-0">Administra la información de {{ $tipo }} en AYAFlora.</p>
-    </div>
+@if(session('success'))
+<div class="alert alert-success">
+    {{ session('success') }}
+</div>
+@endif
 
-    <div class="card card-flor p-4 mb-4">
-        <h5 class="titulo mb-3">Agregar {{ ucfirst($tipo) }}</h5>
+<div class="card card-flor p-4 mb-4">
 
-        <form>
-            <div class="row">
-                <div class="col-md-5">
-                    <label class="form-label">Nombre</label>
-                    <input type="text" class="form-control mb-3" placeholder="Escribe el nombre">
-                </div>
+<h3>
+{{ isset($registro)
+    ? 'Editar '.ucfirst($tipo)
+    : 'Agregar '.ucfirst($tipo) }}
+</h3>
 
-                <div class="col-md-5">
-                    <label class="form-label">Descripción</label>
-                    <input type="text" class="form-control mb-3" placeholder="Escribe la descripción">
-                </div>
+<form method="POST"
+action="{{ isset($registro)
+    ? url('/crud/'.$tipo.'/actualizar/'.current((array)$registro))
+    : url('/crud/'.$tipo.'/guardar') }}">
 
-                <div class="col-md-2 d-flex align-items-end">
-                    <button class="btn btn-flor w-100 mb-3">Guardar</button>
-                </div>
-            </div>
-        </form>
-    </div>
+@csrf
 
-    <div class="card card-flor p-4">
-        <h5 class="titulo mb-3">Lista de {{ ucfirst($tipo) }}</h5>
+@if($tipo=='insumo')
 
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle text-center">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Descripción</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
+<div class="row">
 
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>Ejemplo {{ $tipo }}</td>
-                        <td>Descripción de ejemplo</td>
-                        <td>
-                            <button class="btn btn-editar btn-sm">Editar</button>
-                            <button class="btn btn-eliminar btn-sm">Eliminar</button>
-                        </td>
-                    </tr>
+<div class="col-md-6 mb-3">
+<label>Nombre</label>
+<input type="text" name="nombre" class="form-control"
+value="{{ $registro->nombre ?? '' }}" required>
+</div>
 
-                    <tr>
-                        <td>2</td>
-                        <td>{{ ucfirst($tipo) }} demo</td>
-                        <td>Registro de prueba</td>
-                        <td>
-                            <button class="btn btn-editar btn-sm">Editar</button>
-                            <button class="btn btn-eliminar btn-sm">Eliminar</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+<div class="col-md-6 mb-3">
+<label>Descripción</label>
+<input type="text" name="descripcion" class="form-control"
+value="{{ $registro->descripcion ?? '' }}">
+</div>
 
-    </div>
+<div class="col-md-6 mb-3">
+<label>Categoría</label>
+<input type="text" name="categoria" class="form-control"
+value="{{ $registro->categoria ?? '' }}">
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Unidad medida</label>
+<input type="text" name="unidad_medida" class="form-control"
+value="{{ $registro->unidad_medida ?? '' }}">
+</div>
+
+<div class="col-md-4 mb-3">
+<label>Stock</label>
+<input type="number" name="stock" class="form-control"
+value="{{ $registro->stock ?? 0 }}">
+</div>
+
+<div class="col-md-4 mb-3">
+<label>Stock mínimo</label>
+<input type="number" name="stock_minimo" class="form-control"
+value="{{ $registro->stock_minimo ?? 0 }}">
+</div>
+
+<div class="col-md-4 mb-3">
+<label>ID proveedor</label>
+<input type="number" name="id_proveedor" class="form-control"
+value="{{ $registro->id_proveedor ?? '' }}">
+</div>
+
+<div class="col-md-4 mb-3">
+<label>Precio compra</label>
+<input type="number" step="0.01" name="precio_compra" class="form-control"
+value="{{ $registro->precio_compra ?? 0 }}">
+</div>
+
+<div class="col-md-4 mb-3">
+<label>Precio venta</label>
+<input type="number" step="0.01" name="precio_venta" class="form-control"
+value="{{ $registro->precio_venta ?? 0 }}">
+</div>
+
+<div class="col-md-4 mb-3">
+<label>Estado</label>
+<input type="text" name="estado" class="form-control"
+value="{{ $registro->estado ?? 'Activo' }}">
+</div>
+
+</div>
+
+@endif
+
+@if($tipo=='proveedor')
+
+<div class="row">
+
+@foreach([
+'id_usuario',
+'nombre_empresa',
+'nombre_contacto',
+'rfc',
+'telefono',
+'direccion',
+'municipio',
+'estado',
+'tipo_proveedor'
+] as $campo)
+
+<div class="col-md-6 mb-3">
+<label>{{ ucfirst(str_replace('_',' ',$campo)) }}</label>
+<input type="text"
+name="{{ $campo }}"
+class="form-control"
+value="{{ $registro->$campo ?? '' }}">
+</div>
+
+@endforeach
+
+</div>
+
+@endif
+
+@if($tipo=='cliente')
+
+<div class="row">
+
+@foreach([
+'id_usuario',
+'nombre',
+'apellido_paterno',
+'apellido_materno',
+'telefono',
+'direccion',
+'colonia',
+'municipio',
+'estado'
+] as $campo)
+
+<div class="col-md-6 mb-3">
+<label>{{ ucfirst(str_replace('_',' ',$campo)) }}</label>
+<input type="text"
+name="{{ $campo }}"
+class="form-control"
+value="{{ $registro->$campo ?? '' }}">
+</div>
+
+@endforeach
+
+</div>
+
+@endif
+
+@if($tipo=='trabajador')
+
+<div class="row">
+
+@foreach([
+'id_usuario',
+'nombre',
+'apellido_paterno',
+'apellido_materno',
+'curp',
+'rfc',
+'telefono',
+'direccion',
+'fecha_contratacion'
+] as $campo)
+
+<div class="col-md-6 mb-3">
+<label>{{ ucfirst(str_replace('_',' ',$campo)) }}</label>
+<input type="text"
+name="{{ $campo }}"
+class="form-control"
+value="{{ $registro->$campo ?? '' }}">
+</div>
+
+@endforeach
+
+</div>
+
+@endif
+
+<button class="btn btn-flor">
+{{ isset($registro) ? 'Actualizar' : 'Guardar' }}
+</button>
+
+</form>
+
+</div>
+
+<div class="card card-flor p-4">
+
+<h3>Registros</h3>
+
+<div class="table-responsive">
+
+<table class="table table-bordered">
+
+@if(count($datos))
+
+<thead>
+<tr>
+
+@foreach(array_keys((array)$datos->first()) as $campo)
+<th>{{ $campo }}</th>
+@endforeach
+
+<th>Acciones</th>
+
+</tr>
+</thead>
+
+@endif
+
+<tbody>
+
+@foreach($datos as $fila)
+
+<tr>
+
+@foreach((array)$fila as $valor)
+<td>{{ $valor }}</td>
+@endforeach
+
+<td>
+
+<a href="/crud/{{ $tipo }}/editar/{{ current((array)$fila) }}"
+class="btn btn-warning btn-sm">
+Editar
+</a>
+
+<a href="/crud/{{ $tipo }}/eliminar/{{ current((array)$fila) }}"
+class="btn btn-danger btn-sm"
+onclick="return confirm('¿Eliminar registro?')">
+Eliminar
+</a>
+
+</td>
+
+</tr>
+
+@endforeach
+
+</tbody>
+
+</table>
+
+</div>
 
 </div>
 

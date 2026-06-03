@@ -10,25 +10,37 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $user = DB::table('usuario')
-            ->where('user', $request->usuario)
-            ->where('pass', $request->password)
+            ->join('rol', 'usuario.id_rol', '=', 'rol.id_rol')
+            ->where('usuario.usuario', $request->usuario)
+            ->where('usuario.password', $request->password)
+            ->select(
+                'usuario.id_usuario',
+                'usuario.usuario',
+                'rol.nombre_rol'
+            )
             ->first();
 
         if ($user) {
+
             session([
-                'usuario' => $user->user,
-                'rol' => $user->rol
-            ]);
+    'id_usuario' => $user->id_usuario,
+    'usuario' => $user->usuario,
+    'rol' => strtolower($user->nombre_rol)
+]);
 
             return redirect('/principal');
         }
 
-        return back()->with('error', 'Usuario o contraseña incorrectos');
+        return back()->with(
+            'error',
+            'Usuario o contraseña incorrectos'
+        );
     }
 
     public function logout()
     {
         session()->flush();
-        return redirect('/');
+
+        return redirect('/login');
     }
 }
